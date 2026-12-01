@@ -92,7 +92,11 @@ defineMethod(Session.prototype, 'reload', function reload(fn) {
   store.get(this.id, function(err, sess){
     if (err) return fn(err);
     if (!sess) return fn(new Error('failed to load session'));
-    store.createSession(req, sess);
+    try {
+      store.createSession(req, sess);
+    } catch (e) {
+      return fn(e);
+    }
     fn();
   });
   return this;
