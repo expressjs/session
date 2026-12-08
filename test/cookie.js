@@ -48,6 +48,14 @@ describe('new Cookie()', function () {
       assert.notStrictEqual(cookie.data.foo, 'bar')
     })
 
+    it('should keep defaults for undefined options', function () {
+      var cookie = new Cookie({ httpOnly: undefined, maxAge: undefined, path: undefined })
+
+      assert.strictEqual(cookie.httpOnly, true)
+      assert.strictEqual(cookie.maxAge, null)
+      assert.strictEqual(cookie.path, '/')
+    })
+
     describe('expires', function () {
       it('should set expires', function () {
         var expires = new Date(Date.now() + 60000)
