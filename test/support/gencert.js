@@ -1,4 +1,4 @@
-require('node:child_process').execSync(
+require('child_process').execSync(
   'openssl req -x509 -nodes -newkey rsa:2048' +
   ' -keyout ./test/fixtures/server.key' +
   ' -out ./test/fixtures/server.crt' +
