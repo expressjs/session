@@ -33,7 +33,7 @@ var Cookie = module.exports = function Cookie(options) {
     }
 
     for (var key in options) {
-      if (key !== 'data') {
+      if (key !== 'data' && options[key] !== undefined) {
         this[key] = options[key]
       }
     }
