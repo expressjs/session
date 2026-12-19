@@ -70,7 +70,13 @@ Store.prototype.load = function(sid, fn){
     if (err) return fn(err);
     if (!sess) return fn();
     var req = { sessionID: sid, sessionStore: self };
-    fn(null, self.createSession(req, sess))
+    var session;
+    try {
+      session = self.createSession(req, sess)
+    } catch (err) {
+      return fn(err)
+    }
+    fn(null, session)
   });
 };
 
