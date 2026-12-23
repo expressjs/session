@@ -266,7 +266,9 @@ function session(options) {
     var _end = res.end;
     var _write = res.write;
     var ended = false;
-    res.end = function end(chunk, encoding) {
+    // not written in the assignment: V8 puts such a function in old space,
+    // where it keeps the request in memory until a full GC
+    function end(chunk, encoding) {
       if (ended) {
         return false;
       }
@@ -376,7 +378,9 @@ function session(options) {
       }
 
       return _end.call(res, chunk, encoding);
-    };
+    }
+
+    res.end = end;
 
     // generate the session
     function generate() {
