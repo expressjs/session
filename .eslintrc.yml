@@ -6,6 +6,10 @@ plugins:
 overrides:
   - files: '**/*.md'
     processor: 'markdown/markdown'
+  # README examples use modern syntax; the library itself must stay ES5
+  - files: '**/*.md/*.js'
+    parserOptions:
+      ecmaVersion: latest
 rules:
   eol-last: error
   eqeqeq: ["error", "always", { "null": "ignore" }]
