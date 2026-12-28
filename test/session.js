@@ -687,6 +687,18 @@ describe('session()', function(){
   })
 
   describe('cookie option', function () {
+    describe('when "path" and "httpOnly" are undefined', function () {
+      it('should use the default Path and HttpOnly attributes', function (done) {
+        var server = createServer({ cookie: { httpOnly: undefined, path: undefined } })
+
+        request(server)
+          .get('/foo/bar')
+          .expect(shouldSetCookieWithAttributeAndValue('connect.sid', 'Path', '/'))
+          .expect(shouldSetCookieWithAttribute('connect.sid', 'HttpOnly'))
+          .expect(200, done)
+      })
+    })
+
     describe('when "path" set to "/foo/bar"', function () {
       before(function () {
         this.server = createServer({ cookie: { path: '/foo/bar' } })
