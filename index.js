@@ -158,9 +158,10 @@ function session(options) {
   store.generate = function(req){
     req.sessionID = generateId(req);
     req.session = new Session(req);
-    var resolvedCookieOptions = typeof cookieOptions === 'function' ? cookieOptions(req) : cookieOptions;
+    var resolvedCookieOptions;
 
     try {
+      resolvedCookieOptions = typeof cookieOptions === 'function' ? cookieOptions(req) : cookieOptions;
       req.session.cookie = new Cookie(resolvedCookieOptions);
     } catch (err) {
       // a session without a cookie makes res.end() throw while this error is
