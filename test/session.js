@@ -2735,7 +2735,8 @@ describe('Store#load()', function () {
       assert.ifError(err)
       assert.strictEqual(sess.id, 'session-id')
       assert.strictEqual(sess.user, 'tobi')
-      assert.strictEqual(sess.cookie.maxAge, 1000)
+      // maxAge is the remaining time, so it may already be below 1000
+      assert.ok(sess.cookie.maxAge > 0 && sess.cookie.maxAge <= 1000)
       done()
     })
   })
