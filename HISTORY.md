@@ -5,6 +5,7 @@ unreleased
   * Fix `secure: 'auto'` and `sameSite: 'auto'` not being resolved when `cookie` is a function
   * Release the request without waiting for a full garbage collection
   * Fix `req.session.reload()` and `store.load()` throwing on malformed session data from the store; the error is now passed to the callback
+  * Fix requests hanging when the cookie options are invalid, such as a string `maxAge`
 
 1.19.0 / 2026-01-22
 ==========
