@@ -192,7 +192,7 @@ function session(options) {
   // the store may be shared by several session middlewares, so generate
   // with the options of the middleware that handled this request
   store.generate = function(req){
-    var generate = (req && req[GENERATE_KEY]) || generateSession
+    var generate = req.sessionStore === store && req[GENERATE_KEY] || generateSession
     generate(req)
   };
 

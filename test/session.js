@@ -1228,6 +1228,23 @@ describe('session()', function(){
         .expect(200, 'apple', done)
       })
     })
+
+    it('should use the genid of the store when generating with another store', function (done) {
+      var otherStore = new session.MemoryStore()
+      var middleware = createSession({ genid: function () { return 'apple' } })
+      createSession({ genid: function () { return 'banana' }, store: otherStore })
+
+      var server = http.createServer(function (req, res) {
+        middleware(req, res, function () {
+          otherStore.generate(req)
+          res.end(req.sessionID)
+        })
+      })
+
+      request(server)
+      .get('/')
+      .expect(200, 'banana', done)
+    })
   });
 
   describe('key option', function(){
