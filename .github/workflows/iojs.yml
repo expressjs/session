@@ -22,7 +22,8 @@ jobs:
         node-version: ["0.8", "1.8", "2.5", "3.3"]
         include:
           - node-version: "0.8"
-            npm-i: mocha@2.5.3 supertest@1.1.0
+            # newer express depends on "^" ranges, which npm on Node.js 0.8 cannot parse
+            npm-i: mocha@2.5.3 supertest@1.1.0 express@4.17.3
             npm-rm: nyc
           - node-version: "1.8"
             npm-i: "mocha@3.5.3 nyc@10.3.2 supertest@2.0.0"
