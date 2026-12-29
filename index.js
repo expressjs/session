@@ -147,8 +147,16 @@ function session(options) {
     throw new TypeError('secret option array must contain one or more strings');
   }
 
-  if (secret && !Array.isArray(secret)) {
+  if (secret !== undefined && secret !== null && !Array.isArray(secret)) {
     secret = [secret];
+  }
+
+  if (secret) {
+    for (var i = 0; i < secret.length; i++) {
+      if (!isValidSecret(secret[i])) {
+        throw new TypeError('secret option must be a non-empty string or Buffer');
+      }
+    }
   }
 
   if (!secret) {
@@ -752,6 +760,27 @@ function setcookie(res, name, val, secret, options) {
   var header = Array.isArray(prev) ? prev.concat(data) : [prev, data];
 
   res.setHeader('Set-Cookie', header)
+}
+
+/**
+ * Check that a secret can sign cookies. An empty secret would let anyone
+ * forge a signed session ID, and other types only fail when the first
+ * cookie is signed, so reject them when the middleware is created.
+ *
+ * @param {*} secret
+ * @returns {Boolean}
+ * @private
+ */
+function isValidSecret(secret) {
+  if (typeof secret === 'string') {
+    return secret.length !== 0;
+  }
+
+  if (Buffer.isBuffer(secret) || ArrayBuffer.isView(secret)) {
+    return secret.byteLength !== 0;
+  }
+
+  return typeof crypto.KeyObject === 'function' && secret instanceof crypto.KeyObject;
 }
 
 /**
