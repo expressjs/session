@@ -7,6 +7,7 @@ unreleased
   * Fix `req.session.reload()` and `store.load()` throwing on malformed session data from the store; the error is now passed to the callback
   * Fix requests hanging when the cookie options are invalid, such as a string `maxAge`
   * Fix a store shared by several `session()` middlewares generating sessions with the last middleware's options
+  * Fix resaving already-saved regenerated session at end of request
 
 1.19.0 / 2026-01-22
 ==========
