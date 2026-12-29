@@ -1602,6 +1602,20 @@ describe('session()', function(){
       assert.throws(createServer.bind(null, { secret: [] }), /secret option array/);
     })
 
+    it('should reject empty secrets', function () {
+      assert.throws(createServer.bind(null, { secret: '' }), /secret option must be a non-empty/);
+      assert.throws(createServer.bind(null, { secret: [''] }), /secret option must be a non-empty/);
+      assert.throws(createServer.bind(null, { secret: ['keyboard cat', ''] }), /secret option must be a non-empty/);
+      assert.throws(createServer.bind(null, { secret: Buffer.alloc(0) }), /secret option must be a non-empty/);
+      assert.throws(createServer.bind(null, { secret: [Buffer.alloc(0)] }), /secret option must be a non-empty/);
+    })
+
+    it('should reject secrets that cannot sign cookies', function () {
+      assert.throws(createServer.bind(null, { secret: [null] }), /secret option must be a non-empty/);
+      assert.throws(createServer.bind(null, { secret: [undefined] }), /secret option must be a non-empty/);
+      assert.throws(createServer.bind(null, { secret: 123 }), /secret option must be a non-empty/);
+    })
+
     it('should sign and unsign with a string', function (done) {
       var server = createServer({ secret: 'awesome cat' }, function (req, res) {
         if (!req.session.user) {
