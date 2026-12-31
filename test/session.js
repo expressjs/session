@@ -2867,6 +2867,41 @@ describe('session()', function(){
         .expect(200, '2', done)
       })
     })
+
+    it('should ignore non-string values in req.cookies', function(done){
+      var app = express()
+        .use(function(req, res, next){
+          // cookieParser() parses JSON cookies (j:{...}) into objects
+          req.cookies = { 'connect.sid': { foo: 'bar' } }
+          req.headers.cookie = 'foo=bar'
+          next()
+        })
+        .use(createSession())
+        .use(function(req, res, next){
+          res.end(typeof req.sessionID)
+        })
+
+      request(app)
+      .get('/')
+      .expect(200, 'string', done)
+    })
+
+    it('should ignore non-string values in req.signedCookies', function(done){
+      var app = express()
+        .use(function(req, res, next){
+          req.signedCookies = { 'connect.sid': { foo: 'bar' } }
+          req.headers.cookie = 'foo=bar'
+          next()
+        })
+        .use(createSession())
+        .use(function(req, res, next){
+          res.end(typeof req.sessionID)
+        })
+
+      request(app)
+      .get('/')
+      .expect(200, 'string', done)
+    })
   })
 })
 

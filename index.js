@@ -644,6 +644,12 @@ function getcookie(req, name, secrets) {
   if (!val && req.signedCookies) {
     val = req.signedCookies[name];
 
+    if (typeof val !== 'string') {
+      // cookieParser() can produce non-string values (e.g. JSON cookies);
+      // a session ID must be a string
+      val = undefined;
+    }
+
     if (val) {
       deprecate('cookie should be available in req.headers.cookie');
     }
@@ -653,7 +659,7 @@ function getcookie(req, name, secrets) {
   if (!val && req.cookies) {
     raw = req.cookies[name];
 
-    if (raw) {
+    if (typeof raw === 'string' && raw) {
       if (raw.slice(0, 2) === 's:') {
         val = unsigncookie(raw.slice(2), secrets);
 
