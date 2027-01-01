@@ -20,7 +20,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -139,7 +139,7 @@ jobs:
     # A broken Node.js alpha must not block a pull request
     continue-on-error: ${{ matrix.node-version == '27' }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -184,7 +184,7 @@ jobs:
         run: npm run test-ci
 
       - name: Upload code coverage
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-node-${{ matrix.node-version }}-${{ matrix.os }}
           path: ./coverage/lcov.info
@@ -192,7 +192,7 @@ jobs:
 
       # Resolve LCOV source paths on their original OS; Coveralls combines the jobs.
       - name: Report coverage to Coveralls
-        uses: coverallsapp/github-action@5cbfd81b66ca5d10c19b062c04de0199c215fb6e # master
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # master
         with:
           file: ./coverage/lcov.info
           format: lcov
@@ -208,6 +208,6 @@ jobs:
       checks: write
     steps:
       - name: Finish parallel coverage reports
-        uses: coverallsapp/github-action@5cbfd81b66ca5d10c19b062c04de0199c215fb6e # master
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # master
         with:
           parallel-finished: true
