@@ -2003,6 +2003,172 @@ describe('session()', function(){
       })
     })
 
+    it('should not accumulate disconnect and connect listeners when sharing a store', function () {
+      var store = new session.MemoryStore()
+
+      for (var i = 0; i < 20; i++) {
+        createSession({ store: store })
+      }
+
+      assert.strictEqual(store.listeners('disconnect').length, 1)
+      assert.strictEqual(store.listeners('connect').length, 1)
+      assert.strictEqual(Object.keys(store).indexOf('__expressSessionStoreState'), -1)
+    })
+
+    it('should track disconnect and reconnect across middlewares sharing a store', function (done) {
+      var store = new session.MemoryStore()
+      var server1 = createServer({ store: store }, function (req, res) {
+        res.end(typeof req.session)
+      })
+      var server2 = createServer({ store: store }, function (req, res) {
+        res.end(typeof req.session)
+      })
+
+      store.emit('disconnect')
+
+      var server3 = createServer({ store: store }, function (req, res) {
+        res.end(typeof req.session)
+      })
+
+      assert.strictEqual(store.listeners('disconnect').length, 1)
+      assert.strictEqual(store.listeners('connect').length, 1)
+
+      request(server1)
+      .get('/')
+      .expect(shouldNotHaveHeader('Set-Cookie'))
+      .expect(200, 'undefined', function (err) {
+        if (err) return done(err)
+
+        request(server2)
+        .get('/')
+        .expect(shouldNotHaveHeader('Set-Cookie'))
+        .expect(200, 'undefined', function (err) {
+          if (err) return done(err)
+
+          request(server3)
+          .get('/')
+          .expect(shouldNotHaveHeader('Set-Cookie'))
+          .expect(200, 'undefined', function (err) {
+            if (err) return done(err)
+
+            store.emit('connect')
+
+            request(server1)
+            .get('/')
+            .expect(200, 'object', function (err) {
+              if (err) return done(err)
+
+              request(server2)
+              .get('/')
+              .expect(200, 'object', function (err) {
+                if (err) return done(err)
+
+                request(server3)
+                .get('/')
+                .expect(200, 'object', done)
+              })
+            })
+          })
+        })
+      })
+    })
+
+    it('should track readiness independently for separate stores', function (done) {
+      var store1 = new session.MemoryStore()
+      var store2 = new session.MemoryStore()
+      var server1 = createServer({ store: store1 }, function (req, res) {
+        res.end(typeof req.session)
+      })
+      var server2 = createServer({ store: store2 }, function (req, res) {
+        res.end(typeof req.session)
+      })
+
+      store1.emit('disconnect')
+
+      request(server1)
+      .get('/')
+      .expect(shouldNotHaveHeader('Set-Cookie'))
+      .expect(200, 'undefined', function (err) {
+        if (err) return done(err)
+
+        request(server2)
+        .get('/')
+        .expect(200, 'object', done)
+      })
+    })
+
+    it('should re-attach readiness listeners if removed from a shared store', function (done) {
+      var store = new session.MemoryStore()
+
+      createSession({ store: store })
+      store.removeAllListeners()
+
+      assert.strictEqual(store.listeners('disconnect').length, 0)
+      assert.strictEqual(store.listeners('connect').length, 0)
+
+      var server = createServer({ store: store }, function (req, res) {
+        res.end(typeof req.session)
+      })
+
+      assert.strictEqual(store.listeners('disconnect').length, 1)
+      assert.strictEqual(store.listeners('connect').length, 1)
+
+      store.emit('disconnect')
+
+      request(server)
+      .get('/')
+      .expect(shouldNotHaveHeader('Set-Cookie'))
+      .expect(200, 'undefined', function (err) {
+        if (err) return done(err)
+
+        store.emit('connect')
+
+        request(server)
+        .get('/')
+        .expect(200, 'object', done)
+      })
+    })
+
+    it('should not accumulate listeners on a store without listeners()', function (done) {
+      var handlers = { connect: [], disconnect: [] }
+      var store = {
+        destroy: function (sid, cb) { cb() },
+        get: function (sid, cb) { cb() },
+        on: function (event, fn) {
+          if (handlers[event]) {
+            handlers[event].push(fn)
+          }
+        },
+        set: function (sid, sess, cb) { cb() }
+      }
+
+      for (var i = 0; i < 5; i++) {
+        createSession({ store: store })
+      }
+
+      var server = createServer({ store: store }, function (req, res) {
+        res.end(typeof req.session)
+      })
+
+      assert.strictEqual(handlers.disconnect.length, 1)
+      assert.strictEqual(handlers.connect.length, 1)
+
+      handlers.disconnect[0]()
+
+      request(server)
+      .get('/')
+      .expect(shouldNotHaveHeader('Set-Cookie'))
+      .expect(200, 'undefined', function (err) {
+        if (err) return done(err)
+
+        handlers.connect[0]()
+
+        request(server)
+        .get('/')
+        .expect(200, 'object', done)
+      })
+    })
+
     describe('.destroy()', function(){
       it('should destroy the previous session', function(done){
         var server = createServer(null, function (req, res) {

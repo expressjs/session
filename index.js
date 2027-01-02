@@ -41,6 +41,14 @@ var env = process.env.NODE_ENV;
 var GENERATE_KEY = '__expressSessionGenerate'
 
 /**
+ * Store property holding the readiness state shared across middlewares
+ * attached to the same store.
+ * @private
+ */
+
+var STORE_STATE_KEY = '__expressSessionStoreState'
+
+/**
  * Expose the middleware.
  */
 
@@ -199,13 +207,7 @@ function session(options) {
   var storeImplementsTouch = typeof store.touch === 'function';
 
   // register event listeners for the store to track readiness
-  var storeReady = true
-  store.on('disconnect', function ondisconnect() {
-    storeReady = false
-  })
-  store.on('connect', function onconnect() {
-    storeReady = true
-  })
+  var storeState = getStoreState(store)
 
   return function session(req, res, next) {
     // self-awareness
@@ -216,7 +218,7 @@ function session(options) {
 
     // Handle connection as if there is no session if
     // the store has temporarily disconnected etc
-    if (!storeReady) {
+    if (!storeState.ready) {
       debug('store is disconnected')
       next()
       return
@@ -606,6 +608,57 @@ function rfcPathMatch(requestPath, cookiePath) {
 
 function generateSessionId() {
   return uid(24);
+}
+
+/**
+ * Get or initialize readiness tracking for a store so multiple middlewares
+ * sharing the same store do not accumulate event listeners.
+ *
+ * @param {Object} store
+ * @return {Object}
+ * @private
+ */
+
+function getStoreState(store) {
+  var state = Object.prototype.hasOwnProperty.call(store, STORE_STATE_KEY)
+    ? store[STORE_STATE_KEY]
+    : null
+
+  if (!state) {
+    state = {
+      ready: true,
+      ondisconnect: function ondisconnect() {
+        state.ready = false
+      },
+      onconnect: function onconnect() {
+        state.ready = true
+      }
+    }
+
+    store.on('disconnect', state.ondisconnect)
+    store.on('connect', state.onconnect)
+
+    Object.defineProperty(store, STORE_STATE_KEY, {
+      configurable: true,
+      enumerable: false,
+      value: state,
+      writable: true
+    })
+
+    return state
+  }
+
+  if (typeof store.listeners === 'function') {
+    if (store.listeners('disconnect').indexOf(state.ondisconnect) === -1) {
+      store.on('disconnect', state.ondisconnect)
+    }
+
+    if (store.listeners('connect').indexOf(state.onconnect) === -1) {
+      store.on('connect', state.onconnect)
+    }
+  }
+
+  return state
 }
 
 /**
